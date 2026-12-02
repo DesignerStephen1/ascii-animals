@@ -34,6 +34,82 @@ npm install && npm run dev
 
 `?animal=koi` picks an animal, `?count=60` pins how many.
 
+## Undertone, the DJ's side (a mixer you play in the air)
+
+`/rave.html` (dev server only). The webcam is the AR view and a glass mixer floats over it: knobs and
+faders built like hardware (knurled caps in recessed wells, LED rings, fader slots, a readout under each)
+that change the sound for real and that the DJ works by hand. The creatures the crowd sees are the
+audience side, a separate app; the only ASCII here is the preview in the orb that picks which animal
+that side shows.
+
+Start asks for the camera (localhost or https only). Hand tracking is MediaPipe's hand landmarker, bundled
+in `public/rave/vendor/` (36 MB, Apache-2.0, works offline); `rave/hands.ts` reads two hand shapes off its
+landmarks: a **pinch** (thumb and index fingertips together), a **point** (the index finger out on its own)
+and the **three-finger grip** (index and middle out with the thumb, ring and little finger curled), plus how
+the hand is rolled.
+
+Gestures (in `onHands`, `rave/main.ts`; a small legend in the bottom-left corner lights each one while it's in use):
+
+| Gesture | Does |
+|---|---|
+| Pinch anywhere, move up or down | the VOL fader |
+| Three-finger grip, twist like turning a knob | the FILTER knob (about 120° of wrist for the whole range) |
+| One finger out | opens the orb (after a quarter of a second). Moving that finger up or down turns its wheel; lowering it (or opening the hand) for three quarters of a second closes the orb on the pick. A pinch closes it at once |
+| Pinch on a control | grabs that knob, fader or button instead |
+
+A ring follows each hand: it closes to a dot on a pinch, lights when it has hold of something, grows
+a pointer while twisting, and sits on the fingertip while pointing. Nothing else is on screen for the
+hands unless the camera needs a click (off, blocked or tracking failed), when a pill says so. Both hands work at once. The mouse and keys do it all too (drag a control,
+double-click to reset it; **A** opens the orb, ↑/↓ or the scroll wheel turn it, Enter closes), so it can
+be demoed without a camera.
+
+### The orb
+
+Picks the animal the audience side shows (`rave/orb.ts`). A glass ball with the animal alive in it, and
+the animals' names on a wheel curving round its side, the pick in brackets at 3 o'clock. Inside is the
+real ASCII engine (`src/`) drawing one animal, held in the middle as on a treadmill so it never swims
+out, to a small hidden canvas; a WebGL shader wraps that
+onto a sphere (magnified in the middle, colours splitting toward the rim, a slow fluid in the animal's
+colour behind the characters, a rim light and a highlight) and sends a ripple through it on each change.
+The pick goes out on a BroadcastChannel named `undertone` as `{ type: "animal", animal, label }`; an
+audience page has to be on the same origin to hear it.
+
+| Control | What it does to the sound (`rave/mixer.ts`, Web Audio) |
+|---|---|
+| EQ: HI, MID, LOW | +6 dB at the top, −26 dB (a kill) at the bottom, flat at 12 o'clock |
+| FILTER | left of centre a low-pass closes, right of centre a high-pass opens, with resonance |
+| VOL | channel volume |
+| TEMPO | ±8% speed, pitch kept; the BPM readout follows |
+
+What's read off the track (analysed in the browser up front, `rave/analyse.ts`): the section and the bars
+to the next build-up or drop, a beat counter, BPM, the bar and beat in the 16-bar phrase, LOW / MID / HI
+levels after the mixer, a scrolling waveform under a fixed playhead (bass, mids and highs in three colours,
+beat ticks, numbered bar lines, BUILD and DROP flags), the whole-song map, and time elapsed / left.
+
+- `rave/dials.ts`: a knob or fader as a draggable value (`--v` drives all of its CSS).
+- `rave/rave.css`: the hardware. Light comes from the top left throughout; the LEDs breathe with the beat (`--beat`).
+- `rave/main.ts`: the track, the mixer's wiring, the hands and gestures, the readouts.
+
+Space plays, ←/→ seek, B jumps to the next build-up, M mutes, A opens the orb. Drop any audio file on the page to use your
+own. The demo track is expected at `public/rave/us-against-the-world.mp3`; it's a commercial release, so
+it's gitignored: don't commit or publish it.
+
+(`src/animals/jellyfish3d.ts`, the 3D jellyfish from an earlier version of this page, is still in the repo
+but no longer used here.)
+
+## Chrome extension (new tab)
+
+The animals as your new tab: just the animals, with the animal bar and Tweaks (no logo, greeting or chat box;
+typing goes straight to the address bar, as on any new tab). No permissions.
+
+```sh
+npm run build:extension
+```
+
+Then in Chrome: `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick the `dist-extension`
+folder, and open a new tab. After a change, build again and hit the extension's reload button.
+The page is `newtab.html`; the manifest and icons are in `extension/public/`.
+
 ```ts
 import { AnimalEngine } from "./src";
 

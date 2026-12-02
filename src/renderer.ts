@@ -217,6 +217,10 @@ export class AsciiRenderer {
   rows = 0;
   palette = PALETTES.light;
   readonly pen = new Pen(this);
+  /** Brightness multiplier on every colour the animals draw with (1 = as designed). Live. */
+  gain = 1;
+  /** Draws over the animals each frame, with the same pen (e.g. the rave scene's pressure rings). */
+  overlay?: (pen: Pen) => void;
 
   private ctx: CanvasRenderingContext2D;
   private bg: HTMLCanvasElement;
@@ -283,9 +287,21 @@ export class AsciiRenderer {
 
   /** Apply the Hue shift knob to a colour. */
   private turn(r: number, g: number, b: number): RGB {
-    if (!this.hueOn) return [r, g, b];
+    const k = this.gain;
+    if (!this.hueOn) return k === 1 ? [r, g, b] : [r * k, g * k, b * k];
     const m = this.hue;
-    return [m[0] * r + m[1] * g + m[2] * b, m[3] * r + m[4] * g + m[5] * b, m[6] * r + m[7] * g + m[8] * b];
+    return [(m[0] * r + m[1] * g + m[2] * b) * k, (m[3] * r + m[4] * g + m[5] * b) * k, (m[6] * r + m[7] * g + m[8] * b) * k];
+  }
+
+  /** Turn the hue without repainting the background (cheap enough to change every frame). */
+  setHue(degrees: number) {
+    this.hue = hueMatrix(degrees);
+    this.hueOn = degrees % 360 !== 0;
+  }
+
+  /** Drop a dab of glow into the trail field at (x, y) px: a disc `radius` cells wide. */
+  splash(x: number, y: number, radius: number, amount: number) {
+    this.stamp(x, y, radius, amount);
   }
 
   /** Blend a colour toward the background by f (0 → colour, 1 → background), packed 0xRRGGBB. */
@@ -346,6 +362,7 @@ export class AsciiRenderer {
     const animal = flock.animal;
     if (animal.drawAll) animal.drawAll(flock, this.pen);
     else if (animal.draw) for (const c of flock.creatures) animal.draw(c, this.pen, flock);
+    this.overlay?.(this.pen);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(this.bg, 0, 0);

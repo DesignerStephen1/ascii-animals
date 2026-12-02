@@ -9,6 +9,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "compare.ts", "demo.ts", "panel.ts", "ui.ts"],
+  "include": ["src", "rave", "compare.ts", "demo.ts", "newtab.ts", "panel.ts", "scene.ts", "ui.ts"],
   "exclude": ["src/react.tsx"]
 }

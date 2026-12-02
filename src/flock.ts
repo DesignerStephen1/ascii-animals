@@ -151,6 +151,11 @@ export interface Animal<C extends Creature = Creature> {
   tap?(x: number, y: number, flock: Flock<C>): void;
   /** React to a click; (dx, dy) points away from it and strength fades 1 → 0 with distance. */
   startle?(c: C, dx: number, dy: number, strength: number, flock: Flock<C>): void;
+  /**
+   * A beat in the music (see rave.ts): `strength` 0 → 1, `from` is where the wave starts, and
+   * each creature may answer it a moment later the farther it is from there. Optional.
+   */
+  beat?(flock: Flock<C>, strength: number, from: { x: number; y: number }): void;
   /** Draw one creature. */
   draw?(c: C, pen: Pen, flock: Flock<C>): void;
   /** Draw the whole flock at once instead, for animals drawn as a crowd. */
@@ -186,8 +191,11 @@ export class Flock<C extends Creature = Creature> {
 
   private nextId = 1;
 
-  /** count pins the population, overriding tuning.density. */
-  constructor(readonly animal: Animal<C>, readonly tuning: Tuning, private count?: number) {}
+  /**
+   * count pins the population, overriding tuning.density. It can be changed while running: raise
+   * it and that many more come in on the next step.
+   */
+  constructor(readonly animal: Animal<C>, readonly tuning: Tuning, public count?: number) {}
 
   resize(width: number, height: number) {
     const first = this.width === 0;
@@ -263,6 +271,11 @@ export class Flock<C extends Creature = Creature> {
     }
     this.animal.prepare?.(this, dt);
     for (const c of this.creatures) this.animal.update(c, this, dt);
+    // Creatures that took themselves out (set gone) leave, and a pinned population shrinks with them.
+    if (this.creatures.some((c) => c.gone)) {
+      this.creatures = this.creatures.filter((c) => !c.gone);
+      if (this.count !== undefined) this.count = this.creatures.length;
+    }
   }
 
   /** Add or remove individuals until the population matches the tuning. */

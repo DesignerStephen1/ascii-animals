@@ -17,8 +17,13 @@ export class AnimalEngine {
   /** The current animal's live knobs; change them through set() so resizes and repaints happen. */
   tuning: Tuning;
   animal: Animal<any>;
-  private flock: Flock<any>;
-  private renderer: AsciiRenderer;
+  /** The live world and its renderer, for scenes that drive them (e.g. the rave visualiser). */
+  flock: Flock<any>;
+  renderer: AsciiRenderer;
+  /** Called every frame before the world steps, with the frame's dt in seconds. */
+  beforeFrame?: (dt: number) => void;
+  /** Called every frame after it has been drawn. */
+  afterFrame?: (dt: number) => void;
   private count?: number;
   private raf = 0;
   private last = 0;
@@ -117,6 +122,7 @@ export class AnimalEngine {
   private frame = (now: number) => {
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
+    this.beforeFrame?.(dt);
     this.acc += dt;
     let steps = 0;
     while (this.acc >= STEP && steps < MAX_STEPS) {
@@ -126,6 +132,7 @@ export class AnimalEngine {
     }
     if (steps === MAX_STEPS) this.acc = 0;
     this.renderer.render(this.flock, dt);
+    this.afterFrame?.(dt);
     this.raf = requestAnimationFrame(this.frame);
   };
 
