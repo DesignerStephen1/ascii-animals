@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Undertone · DJ</title>
+    <script>
+      if (/Chrome\//.test(navigator.userAgent)) document.documentElement.classList.add("liquid");
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="/ascii-animals/assets/rave-D4pSPn4P.js"></script>
+    <link rel="stylesheet" crossorigin href="/ascii-animals/assets/rave-UXrpeq3D.css">
+  </head>
+  <body>
+    <!-- The AR view: the camera, with the mixer floating over it. -->
+    <div class="scene" aria-hidden="true">
+      <video class="cam" playsinline muted></video>
+    </div>
+
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <filter id="liquid-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.007 0.011" numOctaves="2" seed="11" result="noise" />
+        <feGaussianBlur in="noise" stdDeviation="2" result="map" />
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="40" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+
+    <!-- Where we are in the track, and what's coming. -->
+    <aside class="hud glass" aria-live="polite">
+      <div class="hud-now">
+        <div class="hud-kicker">Now</div>
+        <div class="hud-section">—</div>
+      </div>
+      <div class="hud-ahead">
+        <div class="hud-next"></div>
+        <div class="hud-meter" aria-hidden="true"><div class="hud-meter-fill"></div></div>
+      </div>
+      <div class="hud-beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="hud-tempo">
+        <div class="hud-bpm">— BPM</div>
+        <div class="hud-bar">bar —</div>
+      </div>
+      <div class="hud-eq" aria-hidden="true">
+        <span>LOW</span><b><i></i></b>
+        <span>MID</span><b><i></i></b>
+        <span>HI</span><b><i></i></b>
+      </div>
+    </aside>
+
+    <button type="button" class="cam-status glass" data-state="off"><i aria-hidden="true">✋</i><span>Camera off. Click to turn it on</span></button>
+
+    <!-- The gestures that work from anywhere; each lights up while it's in use. -->
+    <div class="gestures" aria-label="Gestures">
+      <div class="gesture gesture-volume glass">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="10" cy="13" r="3.2" /><path d="M10 13h.01" />
+          <path d="M20 5v16M17 8l3-3 3 3M17 18l3 3 3-3" />
+        </svg>
+        <p><b>Pinch</b> ↕<small>Volume</small></p>
+      </div>
+      <div class="gesture gesture-filter glass">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="8.5" cy="9" r="1.7" /><circle cx="17.5" cy="9" r="1.7" /><circle cx="13" cy="16.5" r="1.7" />
+          <path d="M4 17a10 10 0 0 0 7 6.5M22 17a10 10 0 0 1-7 6.5M19.5 22.5l-4.5 1 1-4.5" />
+        </svg>
+        <p><b>3 fingers</b> ⟳<small>Filter</small></p>
+      </div>
+      <!-- The orb: one finger out opens it (or a click here). -->
+      <button type="button" class="gesture orb-dock glass" data-hand aria-label="the orb" title="Open the animal picker (A)">
+        <span class="orb-mini" aria-hidden="true"></span>
+        <p><b>1 finger</b> ↕<small class="gesture-animal">Jellyfish</small></p>
+      </button>
+    </div>
+
+    <!-- The orb: pick which animal the audience side shows. -->
+    <div class="orb" hidden>
+      <div class="orb-stage">
+        <div class="orb-ball">
+          <canvas class="orb-src" aria-hidden="true"></canvas>
+          <canvas class="orb-gl" aria-hidden="true"></canvas>
+        </div>
+        <div class="orb-wheel" role="listbox" aria-label="Animal the audience sees"></div>
+      </div>
+      <p class="orb-hint">Audience animal · move your finger up or down · lower it to pick</p>
+    </div>
+
+    <!-- A ring follows each of the DJ's hands. -->
+    <div class="hand" aria-hidden="true"></div>
+    <div class="hand" aria-hidden="true"></div>
+
+    <!-- The mixer. Every knob and fader changes the sound, and can be grabbed with a pinch. -->
+    <aside class="strip strip-eq glass" aria-label="EQ">
+      <h2>EQ</h2>
+      <div class="knob knob-bi dial-high" data-hand aria-label="High EQ">
+        <div class="knob-well"><div class="knob-ticks"></div><div class="knob-led"></div><div class="knob-cap"><i></i></div></div>
+        <span>HI</span><em></em>
+      </div>
+      <div class="knob knob-bi dial-mid" data-hand aria-label="Mid EQ">
+        <div class="knob-well"><div class="knob-ticks"></div><div class="knob-led"></div><div class="knob-cap"><i></i></div></div>
+        <span>MID</span><em></em>
+      </div>
+      <div class="knob knob-bi dial-low" data-hand aria-label="Low EQ">
+        <div class="knob-well"><div class="knob-ticks"></div><div class="knob-led"></div><div class="knob-cap"><i></i></div></div>
+        <span>LOW</span><em></em>
+      </div>
+    </aside>
+
+    <aside class="strip strip-master glass" aria-label="Filter, volume and tempo">
+      <h2>Master</h2>
+      <div class="knob knob-bi knob-big dial-filter" data-hand aria-label="Filter">
+        <div class="knob-well"><div class="knob-ticks"></div><div class="knob-led"></div><div class="knob-cap"><i></i></div></div>
+        <span><small>LPF</small> FILTER <small>HPF</small></span><em></em>
+      </div>
+      <div class="faders">
+        <div class="fader dial-volume" data-hand aria-label="Volume">
+          <div class="fader-track"><div class="fader-slot"></div><div class="fader-cap"></div></div>
+          <span>VOL</span><em></em>
+        </div>
+        <div class="fader fader-bi dial-tempo" data-hand aria-label="Tempo">
+          <div class="fader-track"><div class="fader-slot"></div><div class="fader-cap"></div></div>
+          <span>TEMPO</span><em></em>
+        </div>
+      </div>
+    </aside>
+
+    <div class="deck glass">
+      <button type="button" class="deck-play" data-hand aria-label="Play">
+        <svg class="i-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>
+        <svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1" /><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" /></svg>
+      </button>
+      <div class="deck-main">
+        <div class="deck-row">
+          <div class="deck-title"><b>Us Against The World</b><span>Darren Styles</span></div>
+          <div class="deck-time">0:00 / 0:00</div>
+          <button type="button" class="deck-chip deck-jump" data-hand title="Jump to just before the next build-up (B)">Next build-up</button>
+          <button type="button" class="deck-chip deck-mute" data-hand aria-pressed="false" title="Mute the speakers (M)">
+            <span class="on">Sound on</span><span class="off">Sound off</span>
+          </button>
+        </div>
+        <div class="deckwave-wrap"><canvas class="deckwave" aria-label="Waveform around the playhead"></canvas></div>
+        <div class="timeline-wrap"><canvas class="timeline" aria-label="Song map: click to jump"></canvas><div class="playhead"></div></div>
+      </div>
+    </div>
+
+    <div class="intro">
+      <div class="intro-card glass">
+        <p class="intro-kicker">Undertone · the DJ's side</p>
+        <h1>A mixer you play<br />in the air.</h1>
+        <p class="intro-body">
+          Your camera is the view, and the mixer floats over it. <b>Pinch</b> anywhere and move up or down for the
+          volume. Hold up <b>three fingers</b> and twist, as if turning a knob, for the filter. Stick out
+          <b>one finger</b> to open the orb, move it up or down to choose the animal the audience sees, and lower
+          it to pick. Or pinch any control to grab it.
+        </p>
+        <p class="intro-status">Listening to the track…</p>
+        <div class="intro-actions">
+          <button type="button" class="intro-start" disabled>Start (camera + sound)</button>
+          <button type="button" class="intro-muted" disabled>Start muted</button>
+          <button type="button" class="intro-choose">Choose a track</button>
+          <input type="file" class="intro-file" accept="audio/*" hidden />
+        </div>
+        <p class="intro-hint">Needs the camera for hands; the mouse works too (drag a control, double-click to reset it) · A animals · Space play/pause · ←/→ 5s · B next build-up · M mute · drop any audio file here to use your own track</p>
+      </div>
+    </div>
+
+  </body>
+</html>
