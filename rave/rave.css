@@ -614,6 +614,8 @@ button[data-hand].hand-held { box-shadow: 0 0 0 2px rgb(var(--accent-rgb)), 0 0 
 }
 .intro-start { border: 0; background: #fff; color: #0b0b10; }
 .intro-muted { border: 1px solid rgba(var(--accent-rgb), 0.55); background: rgba(var(--accent-rgb), 0.14); color: #fff; }
+.intro-choose { margin-left: auto; border: 1px solid var(--chip-edge); background: var(--chip); color: var(--text-soft); }
+.intro-choose:hover { background: var(--chip-hover); color: var(--text); }
 .intro-actions button:disabled { opacity: 0.4; cursor: default; }
 .intro-hint { margin: 16px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
 

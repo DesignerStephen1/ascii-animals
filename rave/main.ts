@@ -18,7 +18,8 @@ import { startCamera, watchHands, type Hand } from "./hands";
 import { createMixer, eqDb, eqGain, filterAmount, type Mixer } from "./mixer";
 import { mountOrb } from "./orb";
 
-const TRACK = "/rave/us-against-the-world.mp3";
+/** The demo track, if it's there: it's a commercial release, so it's only ever a local file. */
+const TRACK = `${import.meta.env.BASE_URL}rave/us-against-the-world.mp3`;
 
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 
@@ -30,14 +31,24 @@ let analysis: Analysis | null = null;
 
 async function load(src: string | File) {
   const status = $(".intro-status");
-  $<HTMLButtonElement>(".intro-start").disabled = true;
-  $<HTMLButtonElement>(".intro-muted").disabled = true;
+  const ready = (on: boolean) => {
+    $<HTMLButtonElement>(".intro-start").disabled = !on;
+    $<HTMLButtonElement>(".intro-muted").disabled = !on;
+  };
+  ready(false);
   status.textContent = "Listening to the track…";
   try {
-    const data = typeof src === "string" ? await (await fetch(src)).arrayBuffer() : await src.arrayBuffer();
+    let data: ArrayBuffer;
+    if (typeof src === "string") {
+      const res = await fetch(src);
+      // (A host with no such file may answer with a page instead: that isn't the track either.)
+      if (!res.ok || (res.headers.get("content-type") ?? "").includes("text/html")) throw new Error("no track");
+      data = await res.arrayBuffer();
+    } else data = await src.arrayBuffer();
+    const found = await analyse(data, (f) => (status.textContent = `Listening to the track… ${Math.round(f * 100)}%`));
     if (audio.src.startsWith("blob:")) URL.revokeObjectURL(audio.src);
     audio.src = typeof src === "string" ? src : URL.createObjectURL(src);
-    analysis = await analyse(data, (f) => (status.textContent = `Listening to the track… ${Math.round(f * 100)}%`));
+    analysis = found;
     if (typeof src !== "string") {
       $(".deck-title b").textContent = src.name.replace(/\.[^.]+$/, "");
       $(".deck-title span").textContent = "your track";
@@ -45,13 +56,22 @@ async function load(src: string | File) {
     const drops = analysis.drops.length;
     status.textContent = `${Math.round(analysis.bpm)} BPM · ${drops} drop${drops === 1 ? "" : "s"} · ${analysis.sections.filter((s) => s.kind === "build").length} build-ups`;
     $(".hud-bpm").textContent = `${(analysis.bpm * tempoRate()).toFixed(1)} BPM`;
-    $<HTMLButtonElement>(".intro-start").disabled = false;
-    $<HTMLButtonElement>(".intro-muted").disabled = false;
     paintTimeline();
   } catch (err) {
-    console.error(err);
-    status.textContent = "Couldn't read that track. Try another audio file.";
+    if (typeof src === "string") {
+      // No demo track here (it isn't published): the mixer and the gestures work without one, and
+      // any audio file can be brought in.
+      status.textContent = "No track loaded. Choose an audio file (or drop one here), or start without music.";
+      if (!analysis) {
+        $(".deck-title b").textContent = "No track";
+        $(".deck-title span").textContent = "choose or drop an audio file";
+      }
+    } else {
+      console.error(err);
+      status.textContent = "Couldn't read that file. Try another audio file.";
+    }
   }
+  ready(true);
 }
 load(TRACK);
 
@@ -60,9 +80,20 @@ function start(muted: boolean) {
   syncMute();
   $(".intro").classList.add("gone");
   soundOn();
-  audio.play();
+  if (analysis) audio.play();
   cameraOn();
 }
+
+// Bring your own track: a file picker, as well as dropping one on the page.
+const picker = $<HTMLInputElement>(".intro-file");
+$(".intro-choose").addEventListener("click", () => picker.click());
+picker.addEventListener("change", () => {
+  const file = picker.files?.[0];
+  if (!file) return;
+  audio.pause();
+  $(".intro").classList.remove("gone");
+  load(file);
+});
 $(".intro-start").addEventListener("click", () => start(false));
 $(".intro-muted").addEventListener("click", () => start(true));
 
@@ -81,6 +112,8 @@ window.addEventListener("drop", (e) => {
 
 const play = $<HTMLButtonElement>(".deck-play");
 play.addEventListener("click", () => {
+  // Nothing to play yet: ask for a track.
+  if (!analysis) return picker.click();
   soundOn();
   audio.paused ? audio.play() : audio.pause();
 });

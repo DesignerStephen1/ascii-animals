@@ -38,7 +38,7 @@ export interface Hand {
   roll: number;
 }
 
-const VENDOR = "/rave/vendor";
+const VENDOR = `${import.meta.env.BASE_URL}rave/vendor`;
 
 /** Ask for the camera and play it in `video`. Throws if it's refused or there isn't one. */
 export async function startCamera(video: HTMLVideoElement) {

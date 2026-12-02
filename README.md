@@ -36,7 +36,7 @@ npm install && npm run dev
 
 ## Undertone, the DJ's side (a mixer you play in the air)
 
-`/rave.html` (dev server only). The webcam is the AR view and a glass mixer floats over it: knobs and
+`/rave.html` on the dev server (`npm run dev`). The webcam is the AR view and a glass mixer floats over it: knobs and
 faders built like hardware (knurled caps in recessed wells, LED rings, fader slots, a readout under each)
 that change the sound for real and that the DJ works by hand. The creatures the crowd sees are the
 audience side, a separate app; the only ASCII here is the preview in the orb that picks which animal
@@ -93,6 +93,18 @@ beat ticks, numbered bar lines, BUILD and DROP flags), the whole-song map, and t
 Space plays, ←/→ seek, B jumps to the next build-up, M mutes, A opens the orb. Drop any audio file on the page to use your
 own. The demo track is expected at `public/rave/us-against-the-world.mp3`; it's a commercial release, so
 it's gitignored: don't commit or publish it.
+
+Live: https://designerstephen1.github.io/ascii-animals/ (the `gh-pages` branch). It has no track of its
+own: **Choose a track** on the start card (or drop a file) to bring one, or start without music to try the
+mixer and the gestures. To update it:
+
+```sh
+npm run build:dj -- --base=/ascii-animals/
+rm -f dist-rave/rave/*.mp3          # the local demo track must never be published
+cp dist-rave/rave.html dist-rave/index.html && touch dist-rave/.nojekyll
+```
+
+and push the contents of `dist-rave/` to the `gh-pages` branch.
 
 (`src/animals/jellyfish3d.ts`, the 3D jellyfish from an earlier version of this page, is still in the repo
 but no longer used here.)

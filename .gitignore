@@ -1,6 +1,7 @@
 node_modules
 dist
 dist-extension
+dist-rave
 .DS_Store
 
 # The demo track is a commercial release: keep it local, never commit or publish it.

@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:extension": "vite build --config vite.extension.config.ts",
+    "build:dj": "vite build --config vite.rave.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
