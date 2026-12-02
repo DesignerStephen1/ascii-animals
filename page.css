@@ -175,30 +175,6 @@ svg { display: block; }
   margin-bottom: 28px;
   pointer-events: none;
 }
-/*
- * Dia's dome as glass: whatever swims behind it blurs (and, in Chromium, refracts) through, cut to
- * the logo's exact shape by using the logo itself as the mask, with its brushed texture laid over
- * at partial strength.
- */
-.logo {
-  --logo-texture: 0.62;
-  position: relative;
-  width: 76px;
-  aspect-ratio: 159 / 129;
-  -webkit-mask: url(/dia-logo.png) center / contain no-repeat;
-  mask: url(/dia-logo.png) center / contain no-repeat;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
-  -webkit-backdrop-filter: blur(6px) saturate(160%);
-  backdrop-filter: blur(6px) saturate(160%);
-}
-.liquid .logo { backdrop-filter: url(#liquid-glass) blur(6px) saturate(160%); }
-.logo::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url(/dia-logo.png) center / contain no-repeat;
-  opacity: var(--logo-texture);
-}
 .greeting {
   margin: 0;
   white-space: nowrap;

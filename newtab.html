@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- The Chrome extension's new-tab page: just the animals. Built by `npm run build:extension`. -->
+<!-- Always Chromium here, so the liquid-glass refraction is on from the start (no inline script: extensions block them). -->
+<html lang="en" data-theme="dark" class="liquid">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>New Tab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/page.css" />
+  </head>
+  <body>
+    <canvas aria-hidden="true"></canvas>
+
+    <!-- Displacement map for the liquid-glass refraction. -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <filter id="liquid-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.007 0.011" numOctaves="2" seed="11" result="noise" />
+        <feGaussianBlur in="noise" stdDeviation="2" result="map" />
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="40" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+
+    <div class="top-bar">
+      <div class="choices glass" role="radiogroup" aria-label="Animal"></div>
+    </div>
+
+    <script type="module" src="/newtab.ts"></script>
+  </body>
+</html>

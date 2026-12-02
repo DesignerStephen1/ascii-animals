@@ -9,6 +9,8 @@ import type { Animal } from "../flock";
 export interface Candidate {
   animal: Animal<any>;
   note: string;
+  /** How many to show in its tile in the All view (default 3). */
+  count?: number;
 }
 
 /** Empty between redesigns; add a set here (e.g. `crabs: CRAB_CANDIDATES`) to compare looks. */
